@@ -1,0 +1,282 @@
+/* Didar CV Builder - Custom Stylesheet & Design System */
+
+@layer base {
+    /* Light Theme Defaults */
+    :root {
+        --bg-app: #f1f5f9;
+        --bg-header: #ffffff;
+        --bg-sidebar: #ffffff;
+        --bg-panel: #f8fafc;
+        --bg-card: #ffffff;
+        --border-color: #e2e8f0;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --canvas-bg: #e2e8f0;
+        --page-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+        --handle-size: 10px;
+        --guide-color: #2563eb;
+        --guide-center-color: #ec4899;
+    }
+
+    /* Dark Theme Overrides */
+    .dark {
+        --bg-app: #080d1a;
+        --bg-header: #0f172a;
+        --bg-sidebar: #0f172a;
+        --bg-panel: #172033;
+        --bg-card: #1e293b;
+        --border-color: #1e293b;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --canvas-bg: #090d16;
+        --page-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+}
+
+/* Custom Scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(226, 232, 240, 0.5);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.6);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #334155;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #6366f1;
+}
+
+/* Canvas Viewport Background Grid */
+#canvas-viewport {
+    background-color: var(--canvas-bg);
+    background-image: 
+        radial-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px),
+        radial-gradient(rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px, 12px 12px;
+    background-position: 0 0, 12px 12px;
+    cursor: grab;
+}
+
+#canvas-viewport:active {
+    cursor: grabbing;
+}
+
+/* CV Page Paper Bounds */
+.cv-page {
+    box-shadow: var(--page-shadow);
+    transform-origin: center center;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    transition: width 0.3s ease, height 0.3s ease;
+}
+
+/* Grid overlay mode */
+.cv-page.show-grid {
+    background-image: linear-gradient(to right, rgba(99, 102, 241, 0.1) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(99, 102, 241, 0.1) 1px, transparent 1px);
+    background-size: 10mm 10mm;
+}
+
+/* Element Base Styling inside Page */
+.cv-element {
+    position: absolute;
+    user-select: none;
+    box-sizing: border-box;
+    cursor: move;
+    transform-origin: center center;
+}
+
+.cv-element.locked {
+    cursor: not-allowed;
+}
+
+.cv-element.hidden {
+    display: none !important;
+}
+
+/* Kurdish & Arabic Text Bidi Isolation */
+.cv-text-content {
+    outline: none;
+    unicode-bidi: isolate;
+    word-break: break-word;
+}
+
+.cv-text-content[contenteditable="true"] {
+    cursor: text;
+    user-select: text;
+}
+
+/* Selection Box & Resize Handles overlay */
+.selection-box {
+    position: absolute;
+    border: 2px solid #2563eb;
+    pointer-events: none;
+    box-sizing: border-box;
+    z-index: 9999;
+}
+
+.selection-handle {
+    position: absolute;
+    width: var(--handle-size);
+    height: var(--handle-size);
+    background-color: #ffffff;
+    border: 2px solid #2563eb;
+    border-radius: 9999px;
+    pointer-events: auto;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    z-index: 99999;
+}
+
+.selection-handle.nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.selection-handle.ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.selection-handle.sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.selection-handle.se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
+.selection-handle.n { top: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.selection-handle.s { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.selection-handle.w { top: 50%; left: -5px; transform: translateY(-50%); cursor: ew-resize; }
+.selection-handle.e { top: 50%; right: -5px; transform: translateY(-50%); cursor: ew-resize; }
+
+/* Rotation Stem & Handle */
+.rotation-stem {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 18px;
+    background-color: #2563eb;
+}
+
+.rotation-handle {
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 18px;
+    background-color: #ffffff;
+    border: 2px solid #2563eb;
+    border-radius: 9999px;
+    pointer-events: auto;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+.rotation-handle:active {
+    cursor: grabbing;
+    background-color: #3b82f6;
+}
+
+/* Yellow Modifier Point Handle for Custom Shapes */
+.modifier-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background-color: #eab308;
+    border: 2px solid #ffffff;
+    border-radius: 9999px;
+    pointer-events: auto;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    z-index: 101;
+}
+
+.modifier-handle:hover {
+    transform: scale(1.2);
+}
+
+/* Alignment Smart Guides */
+.guide-line {
+    position: absolute;
+    pointer-events: none;
+    z-index: 999;
+}
+
+.guide-line.vertical {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    border-right: 1.5px dashed var(--guide-color);
+}
+
+.guide-line.horizontal {
+    left: 0;
+    right: 0;
+    height: 1px;
+    border-bottom: 1.5px dashed var(--guide-color);
+}
+
+.guide-line.center-guide {
+    border-color: var(--guide-center-color) !important;
+}
+
+/* Sidebar Tab Active State */
+.sidebar-tab.active {
+    background-color: rgba(99, 102, 241, 0.15);
+    color: #4f46e5;
+}
+
+.dark .sidebar-tab.active {
+    background-color: #1e293b;
+    color: #818cf8;
+}
+
+/* Print CSS setup — Removes browser headers/footers in PDF export */
+@page {
+    size: A4 portrait;
+    margin: 0 !important;
+}
+
+@media print {
+    html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: visible !important;
+    }
+    header, aside, .floating-toolbar, #settings-modal, #export-modal, #guides-overlay, #selection-overlay {
+        display: none !important;
+    }
+    main, #canvas-viewport, #canvas-stage {
+        display: block !important;
+        position: static !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        transform: none !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: visible !important;
+    }
+    #document-page {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        page-break-after: always;
+    }
+}

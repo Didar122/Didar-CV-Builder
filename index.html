@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl" class="h-full bg-slate-100 text-slate-900 antialiased selection:bg-indigo-500 selection:text-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>دیدار — Didar CV Builder</title>
+    
+    <!-- Google Fonts: Kurdish, Arabic, & English Font Super-Suite -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Almarai:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;800&family=Changa:wght@400;700&family=Cinzel:wght@500;700;900&family=Dancing+Script:wght@600;700&family=Fira+Code:wght@400;600&family=Harmattan:wght@400;700&family=Inter:wght@400;600;800&family=Kufam:wght@400;700&family=Lalezar&family=Lato:wght@400;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;800&family=Oswald:wght@500;700&family=Outfit:wght@400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Poppins:wght@400;600;800&family=Readex+Pro:wght@400;600;700&family=Roboto:wght@400;500;700&family=Syne:wght@600;800&family=Tajawal:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN for client app) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        dark: {
+                            800: '#1e293b',
+                            850: '#172033',
+                            900: '#0f172a',
+                            950: '#080d1a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Inter', 'sans-serif'],
+                        arabic: ['Noto Naskh Arabic', 'serif'],
+                        english: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Custom Editor Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="h-full flex flex-col overflow-hidden select-none font-sans bg-slate-100 dark:bg-dark-950 text-slate-800 dark:text-slate-100 transition-colors">
+
+    <!-- Top Application Header Bar -->
+    <header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-dark-900/90 backdrop-blur flex items-center justify-between px-3 md:px-5 z-40 shrink-0 select-none shadow-sm">
+        <!-- Brand & Logo -->
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-500/20 ring-1 ring-white/30">
+                    <i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-extrabold text-lg md:text-xl tracking-tight text-slate-900 dark:text-white">
+                        دیدار <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-500/30">CV Builder</span>
+                    </span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline-block">دروستکەری سیڤی پیشەیی و ناوازە</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Controls: Undo/Redo & View Zoom Controls (Desktop) -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-slate-100 dark:bg-dark-850 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner">
+            <button id="btn-undo" title="پاشگەزبوونەوە (Ctrl+Z)" disabled class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-40 transition">
+                <i data-lucide="undo-2" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-redo" title="دووبارەکردنەوە (Ctrl+Y)" disabled class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-40 transition">
+                <i data-lucide="redo-2" class="w-4 h-4"></i>
+            </button>
+            
+            <div class="h-5 w-px bg-slate-300 dark:bg-slate-800 mx-1"></div>
+            
+            <button id="btn-zoom-out" title="دوورکردنەوە" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="zoom-out" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-zoom-val" class="px-3 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 rounded-lg transition">100%</button>
+            <button id="btn-zoom-in" title="نزیککردنەوە" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="zoom-in" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-zoom-fit" title="گونجاندنی پەڕە" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">
+                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Actions: Theme Toggle, Settings, AI, Export PDF -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Properties Panel Toggle Button (Issue #7 & #25) -->
+            <button id="btn-toggle-right-panel" title="تایبەتمەندییەکان (Properties)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Theme Toggle Button -->
+            <button id="btn-theme-toggle" title="گۆڕینی تێم (Light / Dark)" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+            </button>
+
+            <!-- Settings Button -->
+            <button id="btn-open-settings" title="ڕێکخستنەکان" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Autosave Status Badge (Icon-only with browser title tooltip) -->
+            <div id="save-status-badge" title="پاشەکەوتکراوە" class="hidden lg:flex items-center justify-center p-2 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 cursor-help transition">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" id="save-status-dot"></span>
+            </div>
+
+            <!-- Gemini AI Assistant Button -->
+            <button id="btn-ai-assistant" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-bold text-xs shadow-md shadow-indigo-500/20 hover:brightness-110 active:scale-95 transition">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                <span class="hidden md:inline">یارمەتیدەری AI</span>
+            </button>
+
+            <!-- Export Button -->
+            <button id="btn-export-pdf" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md shadow-indigo-600/30 active:scale-95 transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">داگرتن</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Controls Second-Row Sub-bar (Issue #2) -->
+    <div class="sm:hidden flex items-center justify-between px-3 py-1.5 bg-slate-100 dark:bg-dark-900 border-b border-slate-200 dark:border-slate-800 z-30 shrink-0">
+        <div class="flex items-center gap-1">
+            <button id="btn-undo-mobile" title="پاشگەزبوونەوە" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800">
+                <i data-lucide="undo-2" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-redo-mobile" title="دووبارەکردنەوە" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800">
+                <i data-lucide="redo-2" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <div class="flex items-center gap-1 text-xs">
+            <button id="btn-zoom-out-mobile" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+            <span id="btn-zoom-val-mobile" class="font-mono font-bold text-slate-700 dark:text-slate-300">100%</span>
+            <button id="btn-zoom-in-mobile" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+            <button id="btn-zoom-fit-mobile" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+        </div>
+    </div>
+
+    <!-- Main Workspace Container -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- Left Tools Navigation Sidebar (Tab Icons) -->
+        <aside class="w-16 bg-white dark:bg-dark-900 border-l border-slate-200 dark:border-slate-800 flex flex-col items-center py-4 gap-3 z-30 shrink-0 shadow-sm">
+            <button data-tab="templates" class="sidebar-tab flex flex-col items-center gap-1 p-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-13 h-13 justify-center">
+                <i data-lucide="layout-template" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">دیزاین</span>
+            </button>
+            <button data-tab="elements" class="sidebar-tab flex flex-col items-center gap-1 p-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-13 h-13 justify-center">
+                <i data-lucide="shapes" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">توخمەکان</span>
+            </button>
+            <button data-tab="text" class="sidebar-tab flex flex-col items-center gap-1 p-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-13 h-13 justify-center">
+                <i data-lucide="type" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">دەق</span>
+            </button>
+            <button data-tab="layers" class="sidebar-tab flex flex-col items-center gap-1 p-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-13 h-13 justify-center">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">چینەکان</span>
+            </button>
+            <button data-tab="pages" class="sidebar-tab flex flex-col items-center gap-1 p-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-13 h-13 justify-center">
+                <i data-lucide="file-stack" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">پەڕەکان</span>
+            </button>
+
+            <div class="mt-auto flex flex-col items-center gap-2">
+                <button id="btn-toggle-grid" title="تۆڕ / ڕاستەهێڵ" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="grid-3x3" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Left Drawer Panel Content (Hidden by default on startup) -->
+        <aside id="drawer-panel" class="w-80 md:w-96 bg-white dark:bg-dark-850 border-l border-slate-200 dark:border-slate-800 flex flex-col z-20 shrink-0 transition-all duration-300 relative shadow-xl hidden">
+            <!-- Panel Header -->
+            <div class="h-14 px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h2 id="panel-title" class="font-bold text-base text-slate-900 dark:text-slate-100">قاڵبەکان (Templates)</h2>
+                <button id="btn-close-drawer" title="داخستن" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <!-- Panel Body -->
+            <div id="panel-content" class="flex-1 overflow-y-auto p-4 custom-scrollbar">
+                <!-- Dynamically loaded panel views -->
+            </div>
+        </aside>
+
+        <!-- Center Canvas Viewport Container -->
+        <main id="canvas-viewport" class="flex-1 relative overflow-auto flex custom-scrollbar select-none touch-none">
+            
+            <!-- Canvas Paper Wrapper (Scalable via CSS Matrix) -->
+            <div id="canvas-stage" class="relative transition-transform origin-center m-auto p-[600px]">
+                <!-- Visual A4 Paper -->
+                <div id="document-page" class="cv-page relative overflow-hidden shadow-2xl transition-all" style="width: 210mm; height: 297mm;" dir="rtl">
+                    
+                    <!-- Dynamic Alignment Smart Guides Layer -->
+                    <div id="guides-overlay" class="absolute inset-0 pointer-events-none z-50"></div>
+                    
+                    <!-- Elements Container Layer -->
+                    <div id="page-elements-container" class="absolute inset-0"></div>
+
+                    <!-- Selection & Transform Handles Layer -->
+                    <div id="selection-overlay" class="absolute inset-0 pointer-events-none z-[9999]"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Fixed Floating Canvas Bottom Zoom & Page Bar (Issue #10) -->
+        <div class="floating-toolbar pointer-events-auto fixed bottom-5 left-1/2 -translate-x-1/2 bg-white/95 dark:bg-dark-900/95 backdrop-blur border border-slate-200 dark:border-slate-800 px-4 py-2 rounded-full shadow-xl flex items-center gap-4 z-40 select-none">
+            <button id="btn-page-prev" class="text-slate-500 hover:text-slate-900 dark:hover:text-white p-1 rounded-full"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            <span id="page-indicator-text" class="text-xs font-bold text-slate-700 dark:text-slate-300">پەڕەی ۱ لە ۱</span>
+            <button id="btn-page-next" class="text-slate-500 hover:text-slate-900 dark:hover:text-white p-1 rounded-full"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <div class="h-4 w-px bg-slate-300 dark:bg-slate-800"></div>
+            <button id="btn-add-page" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>زیاکردنی پەڕە</span>
+            </button>
+        </div>
+
+        <!-- Right Contextual Properties Inspector Panel (Hidden by default on startup) -->
+        <aside id="properties-panel" class="w-80 bg-white dark:bg-dark-900 border-r border-slate-200 dark:border-slate-800 flex flex-col z-20 shrink-0 transition-all duration-300 hidden">
+            <div class="h-14 px-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="font-bold text-base text-slate-900 dark:text-slate-100">تایبەتمەندییەکان (Properties)</h2>
+                <div class="flex items-center gap-1">
+                    <button id="btn-lock-element" title="کلیلکردن" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </button>
+                    <button id="btn-duplicate-element" title="دووبارەکردنەوە (Duplicate)" class="p-1.5 rounded-lg text-indigo-500 hover:text-indigo-700 hover:bg-indigo-100 dark:hover:bg-indigo-950/50">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                    <button id="btn-delete-element" title="سڕینەوە" class="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-100 dark:hover:bg-rose-950/50">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button id="btn-close-right-panel" title="داخستن" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="inspector-content" class="flex-1 overflow-y-auto p-4 custom-scrollbar">
+                <!-- Inspector Controls populated dynamically -->
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white dark:bg-dark-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-indigo-600"></i>
+                    ڕێکخستنەکانی بەرنامە
+                </h3>
+                <button class="settings-close p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold mb-2 text-slate-700 dark:text-slate-300">ڕووکار و تێم (Theme):</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="set-theme-light" class="p-3 rounded-xl border border-indigo-500 bg-indigo-50 dark:bg-slate-800 font-bold text-slate-900 dark:text-white flex items-center justify-center gap-2">
+                            <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i> Light Mode
+                        </button>
+                        <button id="set-theme-dark" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-dark-950 font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2">
+                            <i data-lucide="moon" class="w-4 h-4 text-indigo-400"></i> Dark Mode
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-300">تۆڕ و ڕاستەهێڵەکان (Grid & Guides):</label>
+                    <div class="flex items-center justify-between bg-slate-50 dark:bg-dark-850 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <span class="font-medium text-slate-700 dark:text-slate-300">پیشاندانی تۆڕی پاشبنەما</span>
+                        <input type="checkbox" id="chk-settings-grid" class="w-4 h-4 accent-indigo-600 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 flex justify-end">
+                <button class="settings-close px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md">داخستن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export PDF Modal -->
+    <div id="export-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white dark:bg-dark-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 class="font-bold text-base md:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="download" class="w-5 h-5 text-indigo-600"></i>
+                    هەڵبژاردنەکانی داگرتنی سیڤی (CV download options)
+                </h3>
+                <button class="modal-close p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold mb-2 text-slate-700 dark:text-slate-300">جۆری داگرتن (Export Format):</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="border border-indigo-600 bg-indigo-50 dark:bg-indigo-950/30 p-3 rounded-xl cursor-pointer flex flex-col gap-1">
+                            <input type="radio" name="export-type" value="pdf" checked class="accent-indigo-600">
+                            <span class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5">
+                                <i data-lucide="file-text" class="w-4 h-4 text-indigo-500"></i> داگرتن وەک PDF
+                            </span>
+                            <span class="text-slate-500 dark:text-slate-400 text-[11px]">فایلی vector PDFی کوالیتی بەرز</span>
+                        </label>
+                        <label class="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-3 rounded-xl cursor-pointer flex flex-col gap-1">
+                            <input type="radio" name="export-type" value="png" class="accent-indigo-600">
+                            <span class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5">
+                                <i data-lucide="image" class="w-4 h-4 text-indigo-500"></i> داگرتن وەک PNG
+                            </span>
+                            <span class="text-slate-500 dark:text-slate-400 text-[11px]">وێنەی 300DPIی ڕوون و خاوێن</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <button class="modal-close px-4 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-xs">پاشگەزبوونەوە</button>
+                <button id="btn-confirm-export" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md">داگرتن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JavaScript App Entrypoint -->
+    <script src="vendor/html2canvas.min.js"></script>
+
+    <!-- Template loader: auto-injects each template's .js file (generated by add-template.bat) -->
+    <script src="templates/index.js"></script>
+
+    <!-- Source files loaded in dependency order (file:// compatible, no build step needed) -->
+    <script src="core/events.js"></script>
+    <script src="core/document.js"></script>
+    <script src="elements/base.js"></script>
+    <script src="core/state.js"></script>
+    <script src="core/storage.js"></script>
+    <script src="canvas/renderer.js"></script>
+    <script src="core/zoom.js"></script>
+    <script src="core/selection.js"></script>
+    <script src="canvas/snap.js"></script>
+    <script src="canvas/guides.js"></script>
+    <script src="canvas/drag.js"></script>
+    <script src="canvas/resize.js"></script>
+    <script src="canvas/rotate.js"></script>
+    <script src="elements/text.js"></script>
+    <script src="panels/properties.js"></script>
+    <script src="panels/templates.js"></script>
+    <script src="panels/layers.js"></script>
+    <script src="panels/pages.js"></script>
+    <script src="panels/assets.js"></script>
+    <script src="core/history.js"></script>
+    <script src="core/clipboard.js"></script>
+    <script src="core/keyboard.js"></script>
+    <script src="export/validation.js"></script>
+    <script src="export/pdf.js"></script>
+    <script src="ai/prompts.js"></script>
+    <script src="ai/gemini.js"></script>
+    <script src="core/editor.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
