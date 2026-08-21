@@ -12,6 +12,7 @@ class ZoomEngine {
         this.panStartY = 0;
         this.scrollLeftStart = 0;
         this.scrollTopStart = 0;
+        this._pinching = false;
     }
 
     mount() {
@@ -84,6 +85,16 @@ class ZoomEngine {
         if (mobileZoomDisplayEl) {
             mobileZoomDisplayEl.textContent = `${Math.round(zoomLevel * 100)}%`;
         }
+    }
+
+    beginPinch() {
+        this._pinching = true;
+        if (this.stageEl) this.stageEl.style.transition = 'none';
+    }
+
+    endPinch() {
+        this._pinching = false;
+        if (this.stageEl) this.stageEl.style.transition = '';
     }
 
     handleWheel(e) {

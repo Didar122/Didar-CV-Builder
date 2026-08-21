@@ -14,6 +14,9 @@ class TouchGestureEngine {
         this.startMidX = 0;
         this.startMidY = 0;
         this._viewportEl = null;
+        this._rafId = 0;
+        this._pendingZoom = null;
+        this._pendingScroll = null;
     }
 
     mount() {
@@ -34,6 +37,7 @@ class TouchGestureEngine {
         e.preventDefault();
 
         this.active = true;
+        if (typeof zoomEngine.beginPinch === 'function') zoomEngine.beginPinch();
         this.startTouches = this._getTouches(e);
         this.startZoom = state.zoomLevel || 1.0;
         this.startScrollLeft = this._viewportEl.scrollLeft;
@@ -52,26 +56,45 @@ class TouchGestureEngine {
         const startDist   = this._distance(this.startTouches[0], this.startTouches[1]);
         const currentDist = this._distance(current[0], current[1]);
 
-        // ── Pinch Zoom ──────────────────────────────────────────────────────
-        if (startDist > 0) {
-            const scale     = currentDist / startDist;
-            const newZoom   = Math.min(4.0, Math.max(0.15, this.startZoom * scale));
-            state.setZoom(newZoom);
-        }
-
-        // ── Two-Finger Pan ──────────────────────────────────────────────────
         const currentMid = this._midpoint(current[0], current[1]);
         const panDX = this.startMidX - currentMid.x;
         const panDY = this.startMidY - currentMid.y;
 
-        this._viewportEl.scrollLeft = this.startScrollLeft + panDX;
-        this._viewportEl.scrollTop  = this.startScrollTop  + panDY;
+        if (startDist > 0) {
+            const scale = currentDist / startDist;
+            this._pendingZoom = Math.min(4.0, Math.max(0.15, this.startZoom * scale));
+        }
+        this._pendingScroll = {
+            left: this.startScrollLeft + panDX,
+            top: this.startScrollTop + panDY
+        };
+
+        if (!this._rafId) {
+            this._rafId = requestAnimationFrame(() => {
+                this._rafId = 0;
+                if (!this.active) return;
+                if (this._pendingZoom !== null) {
+                    state.setZoom(this._pendingZoom);
+                }
+                if (this._pendingScroll) {
+                    this._viewportEl.scrollLeft = this._pendingScroll.left;
+                    this._viewportEl.scrollTop = this._pendingScroll.top;
+                }
+            });
+        }
     }
 
     _onTouchEnd(e) {
         if (e.touches.length < 2) {
             this.active = false;
             this.startTouches = null;
+            this._pendingZoom = null;
+            this._pendingScroll = null;
+            if (this._rafId) {
+                cancelAnimationFrame(this._rafId);
+                this._rafId = 0;
+            }
+            if (typeof zoomEngine.endPinch === 'function') zoomEngine.endPinch();
         }
     }
 
