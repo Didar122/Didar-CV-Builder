@@ -37,8 +37,12 @@ class DragEngine {
         const elemObj = state.document.elementsMap[elemId];
         if (!elemObj || elemObj.locked) return;
 
-        // Only drag if element is ALREADY SELECTED (prevents dragging wrong elements when touching unselected shapes)
-        if (!state.selectedElementIds.has(elemId)) return;
+        // Touch dragging should select and move the tapped element immediately.
+        // Desktop keeps the existing select-then-drag behavior.
+        if (!state.selectedElementIds.has(elemId)) {
+            if (e.pointerType !== 'touch') return;
+            state.setSelection(elemId, false);
+        }
 
         this.isDragging = true;
         state.isDragging = true;

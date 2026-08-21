@@ -4,7 +4,7 @@
  * Only active when served over HTTP (not file://).
  */
 
-const CACHE_NAME = 'didar-cv-v6';
+const CACHE_NAME = 'didar-cv-v7';
 
 const STATIC_ASSETS = [
     './',

@@ -83,6 +83,7 @@
     box-sizing: border-box;
     background-color: #ffffff;
     transition: width 0.3s ease, height 0.3s ease;
+    touch-action: none;
 }
 
 /* Grid overlay mode */
@@ -99,6 +100,7 @@
     box-sizing: border-box;
     cursor: move;
     transform-origin: center center;
+    touch-action: none;
 }
 
 .cv-element.locked {
