@@ -280,3 +280,113 @@
         page-break-after: always;
     }
 }
+
+/* ── Pagination / Page Bar — Mobile Responsive ──────────────────────────────
+   Prevents text wrapping and overflow on small screens.
+   The bar uses z-10 so sidebars (z-20) always render on top of it.         */
+#page-bar {
+    white-space: nowrap;
+    min-width: max-content;
+}
+
+/* Keep the inspector preview useful on narrow screens. */
+#prop-live-preview {
+    min-height: 188px;
+}
+
+#prop-preview-canvas {
+    height: 160px;
+    min-height: 160px;
+}
+
+@media (max-width: 640px) {
+    #prop-live-preview {
+        min-height: 216px;
+    }
+
+    #prop-preview-canvas {
+        height: 188px;
+        min-height: 188px;
+    }
+}
+
+/* On very small viewports, shrink padding & font so bar stays on one line */
+@media (max-width: 480px) {
+    #page-bar {
+        padding-left: 10px;
+        padding-right: 10px;
+        gap: 6px;
+        font-size: 11px;
+        bottom: 12px;
+    }
+    #page-bar button {
+        padding: 3px;
+    }
+    #page-bar span {
+        font-size: 10px;
+    }
+}
+
+/* Mobile controls remain reachable without forcing the header or tool rail off-screen. */
+@media (max-width: 639px) {
+    #top-app-header {
+        height: auto !important;
+        min-height: 4rem;
+        flex-wrap: wrap;
+        row-gap: 0.25rem;
+        align-content: center;
+    }
+
+    #top-app-header > div:first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    #top-app-header > div:last-child {
+        flex: 0 1 auto;
+        max-width: 100%;
+    }
+
+    #tools-sidebar {
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+
+    #tools-sidebar > div {
+        margin-top: 0.25rem;
+    }
+}
+
+/* The grid is a non-interactive visual layer above page content and below handles. */
+#document-page.show-grid {
+    position: relative;
+}
+
+#document-page.show-grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: linear-gradient(to right, rgba(37, 99, 235, 0.18) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(37, 99, 235, 0.18) 1px, transparent 1px);
+    background-size: 10mm 10mm;
+}
+
+#page-elements-container,
+#selection-overlay {
+    position: absolute;
+}
+
+#page-elements-container {
+    z-index: 2;
+}
+
+#selection-overlay {
+    z-index: 3;
+}
+

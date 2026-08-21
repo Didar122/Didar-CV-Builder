@@ -85,13 +85,6 @@ class Editor {
             });
         }
 
-        // Auto re-open properties panel when element is selected
-        events.on('selection:change', ({ selectedIds }) => {
-            if (selectedIds && selectedIds.length > 0 && rightPanel && rightPanel.classList.contains('hidden')) {
-                rightPanel.classList.remove('hidden');
-            }
-        });
-
         // Theme Toggle Buttons (Issue #1)
         const themeToggleHeader = document.getElementById('btn-theme-toggle');
         if (themeToggleHeader) {
@@ -119,15 +112,22 @@ class Editor {
         if (undoMobile) undoMobile.addEventListener('click', () => historyEngine.undo());
         if (redoMobile) redoMobile.addEventListener('click', () => historyEngine.redo());
 
+        const updateZoomLabels = (zoomLevel) => {
+            const label = `${Math.round(zoomLevel * 100)}%`;
+            const desktopLabel = document.getElementById('btn-zoom-val');
+            const mobileLabel = document.getElementById('btn-zoom-val-mobile');
+            if (desktopLabel) desktopLabel.textContent = label;
+            if (mobileLabel) mobileLabel.textContent = label;
+        };
+        events.on('zoom:change', ({ zoomLevel }) => updateZoomLabels(zoomLevel));
+        updateZoomLabels(state.zoomLevel);
+
         // Toggle Grid Button
         const toggleGridBtn = document.getElementById('btn-toggle-grid');
         if (toggleGridBtn) {
             toggleGridBtn.addEventListener('click', () => {
                 state.document.settings.showGrid = !state.document.settings.showGrid;
-                const pageEl = document.getElementById('document-page');
-                if (pageEl) {
-                    pageEl.classList.toggle('show-grid', state.document.settings.showGrid);
-                }
+                this.applyGridVisibility();
                 events.emit('state:change', { type: 'grid:toggle' });
             });
         }
@@ -172,10 +172,16 @@ class Editor {
         if (chkGrid) {
             chkGrid.addEventListener('change', (e) => {
                 state.document.settings.showGrid = e.target.checked;
-                const pageEl = document.getElementById('document-page');
-                if (pageEl) pageEl.classList.toggle('show-grid', e.target.checked);
+                this.applyGridVisibility();
                 events.emit('state:change', { type: 'grid:toggle' });
             });
+        }
+    }
+
+    applyGridVisibility() {
+        const pageEl = document.getElementById('document-page');
+        if (pageEl) {
+            pageEl.classList.toggle('show-grid', !!state.document.settings.showGrid);
         }
     }
 

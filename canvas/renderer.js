@@ -1,4 +1,4 @@
-﻿/**
+/**
  * canvas/renderer.js
  * Visual Canvas Renderer: Transforms document state into precise DOM elements.
  * Supports custom SVGs (triangle, crescent, arrow, heart, parallelogram, diamond, star),
@@ -70,6 +70,7 @@ class CanvasRenderer {
             }
 
             this.pageEl.style.background = bgCss;
+            this.pageEl.classList.toggle('show-grid', !!state.document.settings.showGrid);
         }
 
         activePage.elements.forEach(elemId => {
@@ -627,6 +628,14 @@ class CanvasRenderer {
         if (!this.selectionOverlayEl) return;
         this.selectionOverlayEl.innerHTML = '';
 
+        // Update floating contextual toolbar
+        if (typeof floatingToolbar !== 'undefined') {
+            floatingToolbar.update(selectedIds);
+        }
+
+        // Update sticky live preview in properties panel
+        this.renderLivePreview(selectedIds && selectedIds.length === 1 ? selectedIds[0] : null);
+
         if (!selectedIds || selectedIds.length === 0) return;
 
         selectedIds.forEach(id => {
@@ -726,6 +735,96 @@ class CanvasRenderer {
             }
             this.renderSelectionHandles(Array.from(state.selectedElementIds));
         }
+    }
+    /**
+     * Render a live mini-preview of the selected element into the
+     * sticky preview header at the top of the Properties panel.
+     * Uses getBoundingClientRect() on the actual DOM node to account for
+     * rotation — the preview always shows the full rotated element, scaled to fit.
+     */
+    renderLivePreview(elemId) {
+        const previewEl = document.getElementById('prop-preview-canvas');
+        const previewTypeEl = document.getElementById('prop-preview-type');
+        if (!previewEl) return;
+
+        previewEl.innerHTML = '';
+
+        if (!elemId) {
+            if (previewTypeEl) previewTypeEl.textContent = '';
+            const placeholder = document.createElement('div');
+            placeholder.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;height:100%;';
+            placeholder.innerHTML = '<span style="font-size:10px;color:#94a3b8;">پەڕەی CV</span>';
+            previewEl.appendChild(placeholder);
+            return;
+        }
+
+        const elem = state.document.elementsMap[elemId];
+        if (!elem) return;
+
+        // Update element type badge
+        if (previewTypeEl) {
+            const typeLabels = { text: 'Text', heading: 'Heading', image: 'Image', shape: 'Shape', line: 'Line', icon: 'Icon' };
+            previewTypeEl.textContent = typeLabels[elem.type] || elem.type;
+        }
+
+        const sourceNode = document.getElementById(`node-${elemId}`);
+        if (!sourceNode) return;
+
+        // Determine available preview space (with inner padding)
+        const PADDING = 12;
+        const availW  = (previewEl.clientWidth  || 240) - PADDING * 2;
+        const availH  = (previewEl.clientHeight || 120) - PADDING * 2;
+
+        // Clone the actual node — keeps all rendered styles
+        const clone = sourceNode.cloneNode(true);
+        clone.removeAttribute('id');
+
+        // The clone needs to be absolutely positioned at 0,0 inside its wrapper
+        const elemWpx = elem.width  * MM_TO_PX;
+        const elemHpx = elem.height * MM_TO_PX;
+        const rotation = (elem.rotation || 0) * Math.PI / 180;
+        const rotatedW = Math.abs(elemWpx * Math.cos(rotation)) + Math.abs(elemHpx * Math.sin(rotation));
+        const rotatedH = Math.abs(elemWpx * Math.sin(rotation)) + Math.abs(elemHpx * Math.cos(rotation));
+        clone.style.position = 'absolute';
+        clone.style.left = '0';
+        clone.style.top  = '0';
+        clone.style.width  = `${elemWpx}px`;
+        clone.style.height = `${elemHpx}px`;
+        clone.style.pointerEvents = 'none';
+        // Keep the element's original rotation so the preview is faithful
+        clone.style.transform = `rotate(${elem.rotation || 0}deg)`;
+        clone.style.transformOrigin = 'center center';
+
+        // The wrapper accommodates the un-rotated element size and lets CSS rotation
+        // extend into the outer container (overflow: visible).
+        // Scale is computed from the rotated bounding box dimensions vs available space.
+        const scaleX = availW / rotatedW;
+        const scaleY = availH / rotatedH;
+        const scale  = Math.min(scaleX, scaleY, 1);
+
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = `
+            position: relative;
+            width: ${elemWpx}px;
+            height: ${elemHpx}px;
+            transform: scale(${scale});
+            transform-origin: center center;
+            flex-shrink: 0;
+        `;
+        wrapper.appendChild(clone);
+
+        // Centerer — flex-centers the scaled wrapper inside the preview box
+        const centerer = document.createElement('div');
+        centerer.style.cssText = `
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        `;
+        centerer.appendChild(wrapper);
+        previewEl.appendChild(centerer);
     }
 }
 

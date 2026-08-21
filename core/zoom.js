@@ -18,10 +18,12 @@ class ZoomEngine {
         this.viewportEl = document.getElementById('canvas-viewport');
         this.stageEl = document.getElementById('canvas-stage');
         this.zoomDisplayEl = document.getElementById('btn-zoom-val');
+        this.mobileZoomDisplayEl = document.getElementById('btn-zoom-val-mobile');
 
         if (!this.viewportEl || !this.stageEl) return;
 
         events.on('zoom:change', ({ zoomLevel }) => this.applyZoom(zoomLevel));
+        this.applyZoom(state.zoomLevel);
         events.on('zoom:fit', () => this.fitToViewport());
         this.viewportEl.addEventListener('wheel', (e) => this.handleWheel(e), { passive: false });
 
@@ -77,6 +79,10 @@ class ZoomEngine {
 
         if (this.zoomDisplayEl) {
             this.zoomDisplayEl.textContent = `${Math.round(zoomLevel * 100)}%`;
+        }
+        const mobileZoomDisplayEl = this.mobileZoomDisplayEl || document.getElementById('btn-zoom-val-mobile');
+        if (mobileZoomDisplayEl) {
+            mobileZoomDisplayEl.textContent = `${Math.round(zoomLevel * 100)}%`;
         }
     }
 

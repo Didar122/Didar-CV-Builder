@@ -1,4 +1,4 @@
-﻿/**
+/**
  * panels/properties.js
  * Contextual Property Inspector Panel:
  * Real-time color updates, borders, drop shadows, linear/radial gradients, orientation, and style persistence.
@@ -9,6 +9,7 @@ class PropertyInspector {
         this.lockBtn = null;
         this.duplicateBtn = null;
         this.deleteBtn = null;
+        this.sectionOpenState = new Map();
     }
 
     mount() {
@@ -23,10 +24,11 @@ class PropertyInspector {
             const selected = state.getSelectedElements();
             const panel = document.getElementById('properties-panel');
             if (selected.length >= 2) {
+                // Hide properties for multi-selection — no meaningful single-element inspector
                 if (panel) panel.classList.add('hidden');
-            } else if (selected.length === 1) {
-                if (panel) panel.classList.remove('hidden');
             }
+            // NOTE: For 1 or 0 selected elements, do NOT auto-show the panel.
+            // Panel opens ONLY via: floating toolbar "Properties" button or top-bar toggle.
             this.renderInspector();
         });
 
@@ -86,25 +88,25 @@ class PropertyInspector {
             this.lockBtn.innerHTML = `<i data-lucide="${elem.locked ? 'lock' : 'unlock'}" class="w-4 h-4 text-${elem.locked ? 'rose-500' : 'slate-400'}"></i>`;
         }
 
-        // Geometry Section
+        // Geometry Section — open by default (most critical, always needed)
         this.containerEl.appendChild(this.createSectionHeader('پێگە و قەبارە (Geometry)', this.createGeometryControls(elem), true));
 
         // Z-Index Layer Section
-        this.containerEl.appendChild(this.createSectionHeader('ڕیزبەندی چینەکان (Layers)', this.createLayerControls(elem), true));
+        this.containerEl.appendChild(this.createSectionHeader('ڕیزبەندی چینەکان (Layers)', this.createLayerControls(elem), false));
 
         // Type-specific Inspector Controls
         if (elem.type === 'text' || elem.type === 'heading') {
-            this.containerEl.appendChild(this.createSectionHeader('تایبەتمەندییەکانی دەق (Text)', this.createTextControls(elem), true));
+            this.containerEl.appendChild(this.createSectionHeader('تایبەتمەندییەکانی دەق (Text)', this.createTextControls(elem), false));
         } else if (elem.type === 'image') {
-            this.containerEl.appendChild(this.createSectionHeader('تایبەتمەندییەکانی وێنە (Image)', this.createImageControls(elem), true));
+            this.containerEl.appendChild(this.createSectionHeader('تایبەتمەندییەکانی وێنە (Image)', this.createImageControls(elem), false));
         } else if (elem.type === 'shape' || elem.type === 'line') {
-            this.containerEl.appendChild(this.createSectionHeader('پڕکردنەوە و ڕەنگ (Fill & Shapes)', this.createShapeControls(elem), true));
+            this.containerEl.appendChild(this.createSectionHeader('پڕکردنەوە و ڕەنگ (Fill & Shapes)', this.createShapeControls(elem), false));
         } else if (elem.type === 'icon') {
-            this.containerEl.appendChild(this.createSectionHeader('تایبەتمەندییەکانی ئایکۆن (Icon Properties)', this.createIconControls(elem), true));
+            this.containerEl.appendChild(this.createSectionHeader('تایبەتمەندییەکانی ئایکۆن (Icon Properties)', this.createIconControls(elem), false));
         }
 
         // Common Border & Shadow Sections for all visual nodes
-        this.containerEl.appendChild(this.createSectionHeader('چوارچێوە و سێبەر (Borders & Shadows)', this.createBorderAndShadowControls(elem), true));
+        this.containerEl.appendChild(this.createSectionHeader('چوارچێوە و سێبەر (Borders & Shadows)', this.createBorderAndShadowControls(elem), false));
 
         // Bind 60 FPS lag-free color pickers with single-step Undo/Redo
         this.containerEl.querySelectorAll('input[type="color"]').forEach(colorInput => {
@@ -376,29 +378,65 @@ class PropertyInspector {
         }
     }
 
-    createSectionHeader(title, contentDiv, isOpenDefault = true) {
+    createSectionHeader(title, contentDiv, isOpenDefault = false) {
+        // Icon lookup table — matches section title keywords to Lucide icon names
+        const ICON_MAP = [
+            { key: 'Geometry',           icon: 'move'           },
+            { key: 'پێگە',               icon: 'move'           },
+            { key: 'Layer',              icon: 'layers'         },
+            { key: 'چین',               icon: 'layers'         },
+            { key: 'Text',               icon: 'type'           },
+            { key: 'دەق',               icon: 'type'           },
+            { key: 'Image',              icon: 'image'          },
+            { key: 'وێنە',              icon: 'image'          },
+            { key: 'Fill',               icon: 'droplet'        },
+            { key: 'Shape',              icon: 'shapes'         },
+            { key: 'پڕکردنەوە',         icon: 'droplet'        },
+            { key: 'Icon',               icon: 'star'           },
+            { key: 'ئایکۆن',            icon: 'star'           },
+            { key: 'Border',             icon: 'square'         },
+            { key: 'Shadow',             icon: 'sun-dim'        },
+            { key: 'چوارچێوە',          icon: 'square'         },
+            { key: 'Document',           icon: 'file-text'      },
+            { key: 'سیڤی',              icon: 'file-text'      },
+        ];
+
+        const matched = ICON_MAP.find(m => title.includes(m.key));
+        const iconName = matched ? matched.icon : 'settings-2';
+
         const div = document.createElement('div');
         div.className = 'border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-3';
+
+        if (!this.sectionOpenState.has(title)) {
+            this.sectionOpenState.set(title, isOpenDefault);
+        }
+        const isOpen = this.sectionOpenState.get(title);
 
         const header = document.createElement('button');
         header.className = 'w-full px-3 py-2.5 bg-slate-50 dark:bg-dark-900 flex items-center justify-between font-extrabold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider hover:bg-slate-100 dark:hover:bg-slate-800/80 transition';
         header.innerHTML = `
-            <span>${title}</span>
-            <i data-lucide="${isOpenDefault ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i>
+            <span class="flex items-center gap-2">
+                <i data-lucide="${iconName}" class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0"></i>
+                <span>${title}</span>
+            </span>
+            <span class="section-chevron shrink-0"><i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i></span>
         `;
 
         const body = document.createElement('div');
-        body.className = `p-3 ${isOpenDefault ? '' : 'hidden'}`;
+        body.className = `p-3 ${isOpen ? '' : 'hidden'}`;
         if (contentDiv) body.appendChild(contentDiv);
 
         header.addEventListener('click', () => {
             const isHidden = body.classList.contains('hidden');
+            const chevron = header.querySelector('.section-chevron');
             if (isHidden) {
                 body.classList.remove('hidden');
-                header.querySelector('i').setAttribute('data-lucide', 'chevron-up');
+                this.sectionOpenState.set(title, true);
+                if (chevron) chevron.innerHTML = '<i data-lucide="chevron-up" class="w-4 h-4 text-slate-400"></i>';
             } else {
                 body.classList.add('hidden');
-                header.querySelector('i').setAttribute('data-lucide', 'chevron-down');
+                this.sectionOpenState.set(title, false);
+                if (chevron) chevron.innerHTML = '<i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>';
             }
             if (window.lucide) window.lucide.createIcons({ props: { scope: header } });
         });

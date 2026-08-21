@@ -1,6 +1,7 @@
-﻿/**
+/**
  * core/selection.js
  * Element Selection Manager: Click selection, Marquee rectangle selection, Shift-multiselect.
+ * Properties panel is NOT auto-opened on click — use the floating toolbar instead.
  */
 class SelectionManager {
     constructor() {
@@ -8,6 +9,12 @@ class SelectionManager {
         this.isMarqueeSelect = false;
         this.marqueeStart = { x: 0, y: 0 };
         this.marqueeBoxEl = null;
+        this.pendingSelectId = null;
+        this.pendingPointerStart = { x: 0, y: 0 };
+        this.pendingStartTime = 0;
+        this.pendingMultiKey = false;
+        this.pendingPageClick = false;
+        this.pendingOutsideClick = false;
     }
 
     mount() {
@@ -27,7 +34,7 @@ class SelectionManager {
             }
         });
 
-        // Quick click & release selection for elements, page background, and outer workspace
+        // Quick click & release selection
         window.addEventListener('pointerup', (e) => {
             const dx = Math.abs(e.clientX - this.pendingPointerStart.x);
             const dy = Math.abs(e.clientY - this.pendingPointerStart.y);
@@ -35,32 +42,27 @@ class SelectionManager {
             const duration = Date.now() - this.pendingStartTime;
             const isQuickClick = dist < 6 && duration < 350;
 
-            const propPanel = document.getElementById('properties-panel');
-
             if (this.pendingSelectId) {
                 if (isQuickClick) {
                     state.setSelection(this.pendingSelectId, this.pendingMultiKey);
-                    const selectedCount = state.selectedElementIds.size;
-                    if (propPanel) {
-                        if (selectedCount >= 2) {
-                            propPanel.classList.add('hidden');
-                        } else if (selectedCount === 1) {
-                            propPanel.classList.remove('hidden');
-                        }
-                    }
+                    // NOTE: Properties panel is NOT opened here — use the floating toolbar button
                 }
                 this.pendingSelectId = null;
+
             } else if (this.pendingPageClick) {
                 if (isQuickClick) {
+                    // Clicked empty page area — clear selection without opening Properties
                     state.clearSelection();
                     events.emit('selection:change', { selectedIds: [] });
-                    if (propPanel) propPanel.classList.remove('hidden');
                 }
                 this.pendingPageClick = false;
+
             } else if (this.pendingOutsideClick) {
                 if (isQuickClick) {
+                    // Clicked outside canvas — hide properties and clear selection
                     state.clearSelection();
-                    if (propPanel) propPanel.classList.add('hidden');
+                    const panel = document.getElementById('properties-panel');
+                    if (panel) panel.classList.add('hidden');
                 }
                 this.pendingOutsideClick = false;
             }
@@ -71,12 +73,13 @@ class SelectionManager {
      * Handle pointerdown on page elements, empty CV page canvas, or outer workspace
      */
     handlePointerDown(e) {
-        // Ignore right clicks or handle clicks
-        if (e.button !== 0 || e.target.closest('.selection-handle') || e.target.closest('.rotation-handle') || e.target.closest('.modifier-handle')) {
-            return;
-        }
+        // Ignore right clicks, handle clicks, and floating toolbar clicks
+        if (e.button !== 0) return;
+        if (e.target.closest('.selection-handle')) return;
+        if (e.target.closest('.rotation-handle')) return;
+        if (e.target.closest('.modifier-handle')) return;
+        if (e.target.closest('#floating-toolbar')) return;
 
-        const propPanel = document.getElementById('properties-panel');
         const elementNode = e.target.closest('.cv-element');
         const isInsidePage = e.target.closest('#document-page');
         const isMultiKey = e.shiftKey || e.ctrlKey || e.metaKey;
@@ -87,28 +90,12 @@ class SelectionManager {
                 const isAlreadySelected = state.selectedElementIds.has(elemId);
 
                 if (isAlreadySelected && isMultiKey) {
-                    // Ctrl/Shift + click on an already selected element toggles it off
+                    // Ctrl/Shift + click on already-selected → toggle off
                     state.setSelection(elemId, true);
-                    const selectedCount = state.selectedElementIds.size;
-                    if (propPanel) {
-                        if (selectedCount >= 2) {
-                            propPanel.classList.add('hidden');
-                        } else if (selectedCount === 1) {
-                            propPanel.classList.remove('hidden');
-                        }
-                    }
                 } else if (isAlreadySelected) {
-                    // Already selected -> keep selected for dragging
-                    const selectedCount = state.selectedElementIds.size;
-                    if (propPanel) {
-                        if (selectedCount >= 2) {
-                            propPanel.classList.add('hidden');
-                        } else {
-                            propPanel.classList.remove('hidden');
-                        }
-                    }
+                    // Already selected → keep for dragging, no panel open
                 } else {
-                    // Not selected -> store pending click state, select ONLY on quick click & release
+                    // Not selected → store pending, select on quick click & release
                     this.pendingSelectId = elemId;
                     this.pendingPointerStart = { x: e.clientX, y: e.clientY };
                     this.pendingStartTime = Date.now();
@@ -116,14 +103,14 @@ class SelectionManager {
                 }
             }
         } else if (isInsidePage) {
-            // Clicked empty space ON the CV page -> Show Page Properties ONLY on quick click & release
+            // Clicked empty space on CV page → page properties on quick click
             if (!isMultiKey) {
                 this.pendingPageClick = true;
                 this.pendingPointerStart = { x: e.clientX, y: e.clientY };
                 this.pendingStartTime = Date.now();
             }
         } else {
-            // Clicked OUTSIDE the CV page -> Hide Properties Panel ONLY on quick click & release
+            // Clicked outside CV page → deselect on quick click
             if (!isMultiKey) {
                 this.pendingOutsideClick = true;
                 this.pendingPointerStart = { x: e.clientX, y: e.clientY };

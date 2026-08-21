@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     propertyInspector.mount();
     historyEngine.mount();
     keyboardEngine.mount();
+    touchGestureEngine.mount();
+    floatingToolbar.mount();
 
     // Mount Export & AI Engines
     pdfExporter.mount();

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * canvas/drag.js
  * Pointer & Touch Dragging Engine with Alignment Snapping.
  */
@@ -43,6 +43,7 @@ class DragEngine {
         this.isDragging = true;
         state.isDragging = true;
         historyEngine.startBatch();
+        events.emit('drag:start', { elemId });
         this.targetElemId = elemId;
         this.startPointerPos = { x: e.clientX, y: e.clientY };
         this.initialElemPos = { x: elemObj.x, y: elemObj.y };
@@ -105,6 +106,7 @@ class DragEngine {
             this.initialMultiPositions.clear();
             guideRenderer.clearGuides();
             historyEngine.endBatch();
+            events.emit('drag:end');
         }
     }
 }
