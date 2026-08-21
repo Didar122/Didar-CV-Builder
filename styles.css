@@ -69,6 +69,7 @@
     background-size: 24px 24px, 12px 12px;
     background-position: 0 0, 12px 12px;
     cursor: grab;
+    touch-action: pan-x pan-y pinch-zoom;
 }
 
 #canvas-viewport:active {
@@ -329,9 +330,14 @@
 
 /* Mobile controls remain reachable without forcing the header or tool rail off-screen. */
 @media (max-width: 639px) {
+    #canvas-viewport {
+        touch-action: pan-x pan-y pinch-zoom !important;
+    }
+
     #top-app-header {
         height: auto !important;
         min-height: 4rem;
+        padding-top: env(safe-area-inset-top);
         flex-wrap: wrap;
         row-gap: 0.25rem;
         align-content: center;

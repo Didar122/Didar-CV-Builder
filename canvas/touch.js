@@ -56,7 +56,7 @@ class TouchGestureEngine {
         if (startDist > 0) {
             const scale     = currentDist / startDist;
             const newZoom   = Math.min(4.0, Math.max(0.15, this.startZoom * scale));
-            zoomEngine.setZoom(newZoom);
+            state.setZoom(newZoom);
         }
 
         // ── Two-Finger Pan ──────────────────────────────────────────────────
