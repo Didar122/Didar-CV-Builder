@@ -34,6 +34,10 @@ class ZoomEngine {
 
         // Background Canvas Panning Engine (Issue #4)
         this.viewportEl.addEventListener('pointerdown', (e) => {
+            // On phones, reserve one-finger input for element interaction.
+            // Page pan is handled by TouchGestureEngine's two-finger gesture.
+            if (e.pointerType === 'touch') return;
+
             const isBlankSpace = !e.target.closest('.cv-element') &&
                                  !e.target.closest('.selection-handle') &&
                                  !e.target.closest('.rotation-handle') &&
