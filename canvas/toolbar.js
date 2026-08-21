@@ -16,6 +16,7 @@ class FloatingToolbar {
         this._selectedId = null;
         this._isDragging = false;
         this._isResizing = false;
+        this._isRotating = false;
         this._rafId = null;
     }
 
@@ -55,6 +56,14 @@ class FloatingToolbar {
                     <polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/>
                     <polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/>
                     <line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/>
+                </svg>
+            </button>
+
+            <!-- Rotate 15 degrees clockwise -->
+            <button id="ftb-rotate" title="سوڕاندن (Rotate)" data-action="rotate" class="ftb-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                    <polyline points="21 3 21 9 15 9"/>
                 </svg>
             </button>
 
@@ -171,6 +180,7 @@ class FloatingToolbar {
             else if (action === 'duplicate') this._duplicate();
             else if (action === 'delete')    this._delete();
             else if (action === 'move')      this._startMoveDelegate(e);
+            else if (action === 'rotate')    this._startRotateDelegate(e);
         });
 
         // Hide toolbar during drag
@@ -245,13 +255,13 @@ class FloatingToolbar {
         // Add extra clearance so toolbar floats comfortably above it.
         const ROTATION_CLEARANCE = 44;
 
-        // Preferred position: centered above element, clearing the rotation handle
-        let top  = elemRect.top  - TOOLBAR_H - MARGIN - ROTATION_CLEARANCE;
+        // Preferred position: centered below the selected element.
+        let top  = elemRect.bottom + MARGIN;
         let left = elemRect.left + (elemRect.width / 2) - (TOOLBAR_W / 2);
 
-        // If too high (would exit viewport top) → show below element instead
-        if (top < vpRect.top + MARGIN) {
-            top = elemRect.bottom + MARGIN + 8;
+        // If there is not enough room below, fall back above the element.
+        if (top + TOOLBAR_H > vpRect.bottom - MARGIN) {
+            top = elemRect.top - TOOLBAR_H - MARGIN - ROTATION_CLEARANCE;
         }
 
         // Clamp horizontally inside viewport
@@ -271,6 +281,50 @@ class FloatingToolbar {
     _openProperties() {
         const panel = document.getElementById('properties-panel');
         if (panel) panel.classList.remove('hidden');
+    }
+
+    _startRotateDelegate(toolbarPointerEvent) {
+        if (!this._selectedId) return;
+        const elem = state.document.elementsMap[this._selectedId];
+        if (!elem || elem.locked) return;
+
+        const elemNode = document.getElementById(`node-${this._selectedId}`);
+        if (!elemNode) return;
+
+        const elemRect = elemNode.getBoundingClientRect();
+        const centerX = elemRect.left + elemRect.width / 2;
+        const centerY = elemRect.top + elemRect.height / 2;
+        const startAngle = Math.atan2(
+            toolbarPointerEvent.clientY - centerY,
+            toolbarPointerEvent.clientX - centerX
+        );
+        const startRotation = elem.rotation || 0;
+
+        this._isRotating = true;
+        this._hideTemporarily();
+        historyEngine.startBatch();
+
+        const onPointerMove = (e) => {
+            if (!this._isRotating) return;
+            const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+            const deltaDegrees = (currentAngle - startAngle) * (180 / Math.PI);
+            const rotation = ((startRotation + deltaDegrees) % 360 + 360) % 360;
+            state.updateElement(this._selectedId, { rotation });
+        };
+
+        const onPointerEnd = () => {
+            if (!this._isRotating) return;
+            this._isRotating = false;
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerEnd);
+            window.removeEventListener('pointercancel', onPointerEnd);
+            historyEngine.endBatch();
+            this._updatePosition();
+        };
+
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerEnd, { once: true });
+        window.addEventListener('pointercancel', onPointerEnd, { once: true });
     }
 
     _duplicate() {
