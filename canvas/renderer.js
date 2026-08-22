@@ -40,7 +40,10 @@ class CanvasRenderer {
             this.pageEl.setAttribute('dir', state.document.settings.defaultDirection || 'rtl');
 
             // Apply 4-System Page Fill Background (Solid, Linear Gradient, Radial Gradient, Texture)
-            const bg = state.document.settings?.pageBackground || {};
+            const bg = state.document.settings?.pageBackground || {
+                fillType: 'solid',
+                colorStart: activePage.background || state.document.globalStyles?.colors?.background || '#ffffff'
+            };
             const fillType = bg.fillType || 'solid';
             const colorStart = bg.colorStart || state.document.globalStyles?.colors?.background || '#ffffff';
             const colorEnd = bg.colorEnd || '#f1f5f9';

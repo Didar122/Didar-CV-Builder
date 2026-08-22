@@ -161,7 +161,11 @@ class PropertyInspector {
         div.className = 'space-y-4 text-xs';
 
         const isLandscape = state.document.settings?.orientation === 'landscape';
-        const bg = state.document.settings?.pageBackground || {};
+        const activePage = state.getActivePage();
+        const bg = state.document.settings?.pageBackground || {
+            fillType: 'solid',
+            colorStart: activePage?.background || state.document.globalStyles?.colors?.background || '#ffffff'
+        };
         const fillType = bg.fillType || 'solid';
         const colorStart = bg.colorStart || state.document.globalStyles?.colors?.background || '#ffffff';
         const colorEnd = bg.colorEnd || '#f1f5f9';

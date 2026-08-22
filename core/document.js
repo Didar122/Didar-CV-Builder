@@ -38,7 +38,10 @@ class CVDocument {
             snapToGrid: data.settings?.snapToGrid ?? true,
             snapToGuides: data.settings?.snapToGuides ?? true,
             showGrid: data.settings?.showGrid ?? false,
-            showRulers: data.settings?.showRulers ?? false
+            showRulers: data.settings?.showRulers ?? false,
+            pageBackground: data.settings?.pageBackground
+                ? JSON.parse(JSON.stringify(data.settings.pageBackground))
+                : undefined
         };
 
         this.globalStyles = {
